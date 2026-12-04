@@ -757,17 +757,17 @@ function createWindow(hidden) {
   win.on('closed', () => { win = null; });
 }
 
-const VIDEO_HOST = /(^|\.)(youtube\.com|youtu\.be|instagram\.com|facebook\.com|fb\.watch|x\.com|twitter\.com)$/i;
+const VIDEO_HOST = /(^|\.)(youtube\.com|youtu\.be|instagram\.com|facebook\.com|fb\.watch|x\.com|twitter\.com|soundcloud\.com)$/i;
 const videoHost = u => { try { return VIDEO_HOST.test(new URL(u).hostname); } catch { return false; } };
 function guestContextMenu(wc, params) {
   const t = [];
   const http = u => /^https?:/i.test(u || '');
   const askVideo = u => { const h = wc.hostWebContents; if (h && !h.isDestroyed()) h.send('video:request', { url: u }); };
   if (params.linkURL && http(params.linkURL) && videoHost(params.linkURL)) {
-    t.push({ label: 'Download video from this link…', click: () => askVideo(params.linkURL) });
+    t.push({ label: /soundcloud\.com/i.test(params.linkURL) ? 'Download song from this link as MP3…' : 'Download video from this link…', click: () => askVideo(params.linkURL) });
     t.push({ type: 'separator' });
   } else if (!params.linkURL && videoHost(wc.getURL())) {
-    t.push({ label: 'Download this video…', click: () => askVideo(wc.getURL()) });
+    t.push({ label: /soundcloud\.com/i.test(wc.getURL()) ? 'Download this song as MP3…' : 'Download this video…', click: () => askVideo(wc.getURL()) });
     t.push({ type: 'separator' });
   }
   if (params.linkURL) {

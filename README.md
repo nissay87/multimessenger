@@ -38,7 +38,7 @@ You have a dozen tabs open: WhatsApp, Telegram, mail, three AI chats, Instagram.
 
 | | |
 |---|---|
-| 🧭 **24 services built in** | Messaging, work, AI assistants and video, plus **any website** through a custom URL. |
+| 🧭 **25 services built in** | Messaging, work, AI assistants and video, plus **any website** through a custom URL. |
 | 🛡️ **A proxy for each service** | HTTP, HTTPS, SOCKS4 or SOCKS5, with optional username and password (SOCKS4 too). Proxy one service, leave another direct. |
 | 👥 **Many accounts** | Every service has its own isolated session. Add WhatsApp twice for two numbers. |
 | 🔔 **Real notifications** | Website notifications become Windows notifications. Unread counts on the sidebar, the taskbar and the tray. |
@@ -59,7 +59,7 @@ You have a dozen tabs open: WhatsApp, Telegram, mail, three AI chats, Instagram.
 | **Messaging and social** | WhatsApp, Telegram, Instagram, X (Twitter), Facebook, Facebook Messenger, Discord, Element / Matrix |
 | **Work** | Gmail, Google Chat, Microsoft Teams, Skype for Business*, Mattermost*, LinkedIn |
 | **AI assistants** | ChatGPT, Claude, Gemini, Grok, DeepSeek, GLM (Z.ai), Perplexity, Microsoft Copilot |
-| **Video** | YouTube |
+| **Video and music** | YouTube, SoundCloud |
 | **Anything else** | **Web app (custom URL)**: type an address and it gets its own login, icon and proxy |
 
 \* Skype for Business and Mattermost are hosted by your organization, so you enter your own server address.
@@ -115,6 +115,7 @@ Need a second account? Add the service again, or open its settings and choose **
 
 ## ⬇️ Video downloader
 
+- **SoundCloud**: the **⬇ MP3** button in the top bar (or right-click a song and choose *Download as MP3*) lists MP3 at 320, 192 or 128 kbps and the original audio. A playlist page downloads every track. SoundCloud's own streams are usually 128 kbps, so higher MP3 numbers do not add quality. MP3 needs ffmpeg (the app offers to install it).
 - **YouTube**: a green **Download as** button next to *Subscribe* lists **every resolution the video has**, plus MP3 and original audio. You get exactly the quality you choose.
 - **Instagram**: a download icon next to *Save* on every video post and on Reels. Profiles get *Download All* for the posts already loaded.
 - **Facebook and X**: the **⬇ Video** button in the top bar.
@@ -123,7 +124,7 @@ Need a second account? Add the service again, or open its settings and choose **
 - Your service's own sign-in and proxy are used.
 - One **Downloads** section shows progress, pause, cancel, retry, open and show in folder.
 
-Powered by [yt-dlp](https://github.com/yt-dlp/yt-dlp) and ffmpeg, fetched once on first use. Only download what you have the right to.
+Powered by [yt-dlp](https://github.com/yt-dlp/yt-dlp) and ffmpeg, fetched once on first use. Only download music and videos you have the right to keep. Only download what you have the right to.
 
 <div align="center">
 <img src="docs/assets/downloads.png" alt="Downloads section with finished video and MP3 downloads" width="820" />
@@ -395,8 +396,8 @@ On Windows open the terminal **as Administrator** (or turn on Developer Mode). T
 The repository contains `.github/workflows/release.yml`. Push a version tag and GitHub builds the **Windows, macOS and Linux** files on its own servers and attaches them to a release:
 
 ```bash
-git tag v1.3.26
-git push origin v1.3.26
+git tag v1.3.27
+git push origin v1.3.27
 ```
 
 Wait a few minutes, then open **Releases**. (You can also run it by hand from the **Actions** tab.)

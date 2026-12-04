@@ -25,5 +25,6 @@
   { "type": "copilot",    "group": "AI", "name": "Microsoft Copilot",         "url": "https://copilot.microsoft.com/",  "color": "#7B61FF", "letter": "C" },
 
   { "type": "youtube",    "group": "Other", "name": "YouTube",               "url": "https://www.youtube.com/",        "color": "#FF0000", "letter": "Y", "icon": "youtube.svg" },
+  { "type": "soundcloud", "group": "Other", "name": "SoundCloud",             "url": "https://soundcloud.com/",         "color": "#FF5500", "letter": "S", "icon": "soundcloud.svg" },
   { "type": "custom",     "group": "Other", "name": "Web app (custom URL)",  "url": "https://",                        "color": "#8b5cf6", "letter": "@", "needsUrl": true }
 ]

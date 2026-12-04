@@ -448,6 +448,8 @@ function updateToolbar() {
   ['zOut', 'zIn', 'zVal', 'tbReload'].forEach(i => ($(i).disabled = !s));
   $('zReset').disabled = !s || Math.abs(z - 1) < 0.001;
   $('tbVideo').hidden = !(s && VIDEO_MODE[s.type]);
+  $('tbVideo').textContent = s && s.type === 'soundcloud' ? '⬇ MP3' : '⬇ Video';
+  $('tbVideo').title = s && s.type === 'soundcloud' ? 'Download this song as MP3' : 'Download the video on this page';
 }
 $('zOut').onclick = () => zoomStep('out');
 $('zIn').onclick = () => zoomStep('in');
@@ -456,12 +458,14 @@ $('zReset').onclick = () => zoomStep('reset');
 $('tbReload').onclick = e => { if (activeId) reloadService(activeId, e.shiftKey); };
 
 // ---------- video downloader ----------
-const VIDEO_MODE = { instagram: 'quick', facebook: 'quick', twitter: 'quick', youtube: 'choose' };
+const VIDEO_MODE = { instagram: 'quick', facebook: 'quick', twitter: 'quick', youtube: 'choose', soundcloud: 'choose' };
 const VIDEO_URL = {
   instagram: /instagram\.com\/(?:[^/?#]+\/)?(p|reel|reels|tv|stories)\//i,
   facebook: /(facebook\.com\/(?:.*\/videos\/|watch|reel|share\/[vr]\/|.*\/posts\/|.*story)|fb\.watch|[?&]v=\d+)/i,
   twitter: /(x|twitter)\.com\/.+\/status\//i,
-  youtube: /(youtube\.com\/(watch|shorts|live|embed)|youtu\.be\/)/i
+  youtube: /(youtube\.com\/(watch|shorts|live|embed)|youtu\.be\/)/i,
+  // a song or a playlist page (soundcloud.com/artist/song, .../sets/name); not an artist's profile or its tabs
+  soundcloud: /soundcloud\.com\/[^/?#]+\/(?!(tracks|albums|sets|reposts|likes|popular-tracks|following|followers|comments|spotlight|playlists)\/?(\?|#|$))[^/?#]+/i
 };
 let toastTimer = null;
 
@@ -604,7 +608,8 @@ async function videoAction(s, url, fromLink) {
   const mode = VIDEO_MODE[s.type];
   if (!mode) return;
   if (!fromLink && !(VIDEO_URL[s.type] || /./).test(url || '')) {
-    toast('Open the video itself first (its own page), then press Download. You can also right-click a video link and choose "Download video".');
+    toast(s.type === 'soundcloud' ? 'Open the song itself first (its own page), then press ⬇ MP3. You can also right-click a song link and choose "Download as MP3".'
+      : 'Open the video itself first (its own page), then press Download. You can also right-click a video link and choose "Download video".');
     return;
   }
   if (!(await ensureYtdlp(s, s.type === 'youtube'))) return;
@@ -617,7 +622,7 @@ async function videoAction(s, url, fromLink) {
 
 let vid = null; // {svc, url, info, tab}
 async function openVideoDialog(s, url) {
-  vid = { svc: s, url, info: null, tab: 'video' };
+  vid = { svc: s, url, info: null, tab: s.type === 'soundcloud' ? 'audio' : 'video' };
   $('vidTitle').textContent = url; $('vidMeta').textContent = ''; $('vidThumb').hidden = true;
   $('vidStatus').textContent = 'Loading available qualities…'; $('vidStatus').hidden = false;
   $('vidTabs').hidden = true; $('vidList').innerHTML = ''; $('vidFfmpeg').hidden = true; $('vidGo').disabled = true;
@@ -637,7 +642,11 @@ async function openVideoDialog(s, url) {
   vid.info = r.info; $('vidStatus').hidden = true;
   const i = r.info;
   $('vidTitle').textContent = i.title || url;
-  $('vidMeta').textContent = [i.uploader, i.duration ? fmtDur(i.duration) : ''].filter(Boolean).join(' · ');
+  $('vidMeta').textContent = [i.uploader, i.duration ? fmtDur(i.duration) : '',
+    i.playlist ? `playlist of ${i.count} tracks: all of them will be downloaded` : '',
+    s.type === 'soundcloud' ? 'SoundCloud streams are usually 128 kbps, so a higher MP3 number makes the file bigger but not better' : ''].filter(Boolean).join(' · ');
+  const vtab = document.querySelector('#vidTabs [data-tab="video"]'); if (vtab) vtab.hidden = !i.videos.length;
+  if (!i.videos.length) vid.tab = 'audio';
   $('vidThumb').hidden = !i.thumbnail; if (i.thumbnail) $('vidThumb').src = i.thumbnail;
   $('vidTabs').hidden = false;
   vidTab(vid.tab);
