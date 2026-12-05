@@ -312,6 +312,7 @@ const isNetwork = msg => /unable to connect|timed? ?out|connection|getaddrinfo|t
     const ffmpeg = ffmpeg0 && !progressive; // progressive = one ready-made file, nothing to merge
     const a = [];
     if (job.kind === 'audio') {
+      a.push('--fixup', 'never');                   // yt-dlp's own ffmpeg fix-up step can fail on some ffmpeg builds; the app does its own conversion
       if (job.mp3) { if (mode !== 'any') a.push('-f', 'bestaudio/best'); }   // the MP3 conversion is done by the app itself (see convertMp3)
       else if (mode === 'any') a.push('-x');
       else a.push('-f', mode === 'sort' ? 'ba/b' : (job.formatId || 'bestaudio/best'));
@@ -439,6 +440,21 @@ const isNetwork = msg => /unable to connect|timed? ?out|connection|getaddrinfo|t
       let r = await run(!yt);
       if (rec.state === 'cancelled') return;
       if (r.code !== 0 && !insecureTls && isCertError(r.err)) { insecureTls = true; rec.phase = 'Retrying…'; pushDl(rec, true); r = await run(!yt); if (rec.state === 'cancelled') return; }
+      if (r.code !== 0 && job.kind === 'audio' && /postprocess|argument list|option not found|ffmpeg/i.test(r.err)) {
+        // the sound was downloaded but yt-dlp's own ffmpeg step failed: take the downloaded file and finish it ourselves
+        let best = null;
+        try {
+          for (const f of fs.readdirSync(tmpDir)) {
+            if (/\.(part|ytdl|json|jpg|jpeg|png|webp|vtt|srt)$/i.test(f)) continue;
+            const full = path.join(tmpDir, f), st = fs.statSync(full);
+            if (st.isFile() && st.size > 1000 && (!best || st.size > best.size)) best = { full, size: st.size, name: f };
+          }
+        } catch {}
+        if (best) {
+          const dest = path.join(dir, best.name);
+          try { fs.renameSync(best.full, dest); r = { code: 0, err: '', file: dest }; rec.note = 'Finished by MultiMessenger (yt-dlp post-processing was skipped)'; log('RESCUED audio ' + dest); } catch (e) { log('rescue failed ' + e.message); }
+        }
+      }
       if (r.code !== 0 && yt && needsLogin(r.err)) { rec.phase = 'Retrying with your sign-in…'; pushDl(rec, true); r = await run(true); }
       const retriable = e => /requested format is not available|postprocess|codec parameters|ffmpeg|merg|invalid data/i.test(e || '');
       if (job.kind === 'video') {                      // exact height, other codec families
