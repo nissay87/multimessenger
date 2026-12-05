@@ -234,8 +234,8 @@
   </dialog>
 
   <dialog id="vidDlg">
-    <h2>Download video</h2>
-    <div id="vidHead" class="vidhead"><img id="vidThumb" alt="" hidden /><div><div id="vidTitle" class="vidtitle"></div><div id="vidMeta" class="hint"></div></div></div>
+    <h2 id="vidH">Download video</h2>
+    <div id="vidHead" class="vidhead"><img id="vidThumb" alt="" hidden onerror="this.hidden=true" /><div><div id="vidTitle" class="vidtitle"></div><div id="vidMeta" class="hint"></div></div></div>
     <p class="hint" id="vidStatus">Loading available qualities…</p>
     <div id="vidTabs" class="tabs" hidden>
       <button type="button" class="tabbtn on" data-tab="video">Video</button>

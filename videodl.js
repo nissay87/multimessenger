@@ -300,8 +300,28 @@ const isNetwork = msg => /unable to connect|timed? ?out|connection|getaddrinfo|t
     if (!r.ok && r.stalled) { send('video:status', { url: shown, text: 'Restarting the downloader…' }); r = await attempt(!yt); } // a stuck start usually works the second time
     if (!r.ok && !insecureTls && isCertError(r.details || r.error)) { insecureTls = true; r = await attempt(!yt); }
     if (!r.ok && yt && needsLogin(r.error)) r = await attempt(true);
+    // a dropped connection (often through a proxy) usually works when simply tried again
+    for (let n = 0; n < 2 && !r.ok && (r.network || /EOF occurred|timed out|connection (reset|aborted)|remote end closed|temporarily/i.test(String(r.details || r.error || ''))); n++) {
+      send('video:status', { url: shown, text: 'The connection dropped, trying again…' });
+      await new Promise(res => setTimeout(res, 1500));
+      r = await attempt(!yt);
+    }
     if (!r.ok) return { ok: false, error: r.error, details: r.details, network: r.network, proxy: !!proxyUrl(svc) };
-    return { ok: true, info: summarize(r.json, !!ffmpeg) };
+    const info = summarize(r.json, !!ffmpeg);
+    info.thumbnail = await thumbData(svcId, info.thumbnail);   // the picture is fetched the same way as the page (through the service's proxy)
+    return { ok: true, info };
+  }
+
+  // the preview picture as a data URL, fetched through the service's own session (so its proxy is used); '' if it cannot be had
+  async function thumbData(svcId, u) {
+    if (!/^https?:/i.test(u || '')) return '';
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
+    try {
+      const res = await session.fromPartition(partitionOf(svcId)).fetch(u, { signal: ctl.signal });
+      if (!res.ok) return '';
+      const buf = Buffer.from(await res.arrayBuffer());
+      return buf.length > 1500000 ? '' : 'data:' + (res.headers.get('content-type') || 'image/jpeg') + ';base64,' + buf.toString('base64');
+    } catch { return ''; } finally { clearTimeout(t); }
   }
 
   // ---------- downloads ----------

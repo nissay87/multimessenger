@@ -623,6 +623,7 @@ async function videoAction(s, url, fromLink) {
 let vid = null; // {svc, url, info, tab}
 async function openVideoDialog(s, url) {
   vid = { svc: s, url, info: null, tab: s.type === 'soundcloud' ? 'audio' : 'video' };
+  $('vidH').textContent = s.type === 'soundcloud' ? 'Download music' : 'Download video';
   $('vidTitle').textContent = url; $('vidMeta').textContent = ''; $('vidThumb').hidden = true;
   $('vidStatus').textContent = 'Loading available qualities…'; $('vidStatus').hidden = false;
   $('vidTabs').hidden = true; $('vidList').innerHTML = ''; $('vidFfmpeg').hidden = true; $('vidGo').disabled = true;
